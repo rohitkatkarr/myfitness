@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Fitness Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e1208;
+  --surface: #141a0b;
+  --card: #1a2110;
+  --card2: #1f2914;
+  --border: rgba(160,210,80,0.13);
+  --accent: #b4e24a;
+  --accent-dim: rgba(180,226,74,0.12);
+  --warm: #f0c96a;
+  --warm-dim: rgba(240,201,106,0.12);
+  --coral: #e87c5a;
+  --coral-dim: rgba(232,124,90,0.12);
+  --teal: #4acfb4;
+  --teal-dim: rgba(74,207,180,0.12);
+  --blue: #6ab4f0;
+  --blue-dim: rgba(106,180,240,0.12);
+  --text: #eef5e0;
+  --muted: #7a9460;
+  --dim: #435533;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; min-height: 100vh; }
+h1, h2, h3, h4 { font-family: 'DM Serif Display', serif; font-weight: 400; }
+
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(14,18,8,0.94); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  display: flex; gap: 2px; padding: 10px 20px; overflow-x: auto;
+}
+nav::-webkit-scrollbar { display: none; }
+nav a {
+  color: var(--muted); text-decoration: none; font-size: 12.5px; font-weight: 500;
+  padding: 6px 14px; border-radius: 999px; white-space: nowrap; transition: all 0.18s;
+}
+nav a:hover { color: var(--accent); background: var(--accent-dim); }
+
+.hero { padding: 52px 24px 36px; max-width: 880px; margin: 0 auto; }
+.badge { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-dim); color: var(--accent); font-size: 11.5px; font-weight: 600; padding: 5px 13px; border-radius: 999px; margin-bottom: 18px; letter-spacing: 0.07em; text-transform: uppercase; }
+.hero h1 { font-size: clamp(30px, 6vw, 50px); line-height: 1.13; margin-bottom: 14px; }
+.hero h1 em { font-style: italic; color: var(--accent); }
+.hero p { font-size: 15px; color: var(--muted); max-width: 540px; margin-bottom: 28px; }
+.stats-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.stat-pill { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 20px; min-width: 110px; }
+.stat-pill .val { font-size: 22px; font-family: 'DM Serif Display', serif; color: var(--accent); }
+.stat-pill .lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+section { max-width: 880px; margin: 0 auto; padding: 20px 24px 48px; }
+.sec-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); margin-bottom: 8px; }
+.sec-title { font-size: clamp(22px, 4vw, 34px); margin-bottom: 24px; }
+.sec-title em { font-style: italic; color: var(--warm); }
+.sec-divider { border: none; border-top: 1px solid var(--border); margin: 0 0 40px; max-width: 880px; margin-left: auto; margin-right: auto; }
+
+.timeline { display: flex; flex-direction: column; }
+.tl-item { display: flex; gap: 16px; }
+.tl-left { display: flex; flex-direction: column; align-items: center; width: 52px; flex-shrink: 0; }
+.tl-time { font-size: 11px; font-weight: 600; color: var(--muted); text-align: center; padding-top: 4px; line-height: 1.3; }
+.tl-dot-wrap { display: flex; flex-direction: column; align-items: center; flex: 1; padding-top: 4px; }
+.tl-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.tl-line { width: 1.5px; flex: 1; min-height: 24px; background: var(--border); }
+.tl-body { flex: 1; padding-bottom: 24px; }
+.tl-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+.tl-card-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.tl-card-sub { font-size: 13px; color: var(--muted); line-height: 1.55; }
+.tl-tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; }
+
+.workout-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.wday-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.wday-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.wday-name { font-size: 14px; font-weight: 600; }
+.wday-type { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+.wday-focus { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.wday-body { padding: 12px 16px; }
+.exercise-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.exercise-list li { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
+.ex-sets { color: var(--muted); font-size: 12px; font-weight: 500; white-space: nowrap; margin-left: 8px; }
+.finisher { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+.finisher strong { color: var(--warm); }
+
+.recipe-grid { display: flex; flex-direction: column; gap: 20px; }
+.recipe-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+.recipe-head { padding: 20px 22px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.recipe-head h3 { font-size: 20px; }
+.recipe-time-badge { font-size: 11.5px; font-weight: 600; padding: 5px 12px; border-radius: 999px; white-space: nowrap; }
+.recipe-meta { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 22px 14px; }
+.rmeta { font-size: 12px; background: var(--card2); border-radius: 8px; padding: 5px 11px; color: var(--muted); }
+.rmeta span { color: var(--text); font-weight: 600; }
+.recipe-body { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--border); }
+@media (max-width: 560px) { .recipe-body { grid-template-columns: 1fr; } }
+.recipe-col { padding: 18px 22px; }
+.recipe-col:first-child { border-right: 1px solid var(--border); }
+.recipe-col-title { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); margin-bottom: 12px; }
+.ingredient-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+.ingredient-list li { font-size: 13.5px; display: flex; gap: 8px; align-items: baseline; }
+.ingredient-list li::before { content: "·"; color: var(--accent); font-size: 18px; line-height: 1; flex-shrink: 0; }
+.step-list { list-style: none; counter-reset: steps; display: flex; flex-direction: column; gap: 10px; }
+.step-list li { counter-increment: steps; font-size: 13px; color: var(--muted); line-height: 1.55; display: flex; gap: 10px; }
+.step-list li::before { content: counter(steps); font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-dim); border-radius: 50%; min-width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+
+.hiit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 8px; }
+.hiit-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.hiit-num { font-size: 11px; font-weight: 700; color: var(--dim); margin-bottom: 4px; }
+.hiit-name { font-size: 13.5px; font-weight: 500; margin-bottom: 3px; }
+.hiit-dur { font-size: 12px; color: var(--muted); }
+
+.core-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.core-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
+.core-name { font-size: 13px; font-weight: 500; }
+.core-rep { font-size: 12px; color: var(--accent); font-weight: 600; }
+
+.tips-grid { display: flex; flex-direction: column; gap: 10px; }
+.tip-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; display: flex; gap: 14px; align-items: flex-start; }
+.tip-icon { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.tip-content h4 { font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.tip-content p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+.progress-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.progress-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+.prog-month { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+.prog-title { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+.prog-items { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.prog-items li { font-size: 12.5px; color: var(--muted); display: flex; gap: 7px; }
+.prog-items li::before { content: "→"; color: var(--accent); flex-shrink: 0; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#timeline">Daily Timeline</a>
+  <a href="#workouts">Weekly Workouts</a>
+  <a href="#hiit">HIIT &amp; Core</a>
+  <a href="#recipes">Recipes</a>
+  <a href="#supplements">Supplements</a>
+  <a href="#tips">Rules &amp; Tips</a>
+  <a href="#progress">Progress</a>
+</nav>
+
+<div class="hero">
+  <div class="badge">&#9679; Personalised for You</div>
+  <h1>Your <em>complete</em> fat loss<br>&amp; muscle plan</h1>
+  <p>Tailored to your concierge schedule, Indian diet, and goal of losing belly fat while building lean muscle.</p>
+  <div class="stats-row">
+    <div class="stat-pill"><div class="val">65 kg</div><div class="lbl">Starting weight</div></div>
+    <div class="stat-pill"><div class="val" style="color:var(--warm)">~150 g</div><div class="lbl">Daily protein target</div></div>
+    <div class="stat-pill"><div class="val" style="color:var(--teal)">~2,000</div><div class="lbl">Calories per day</div></div>
+    <div class="stat-pill"><div class="val" style="color:var(--coral)">5×/wk</div><div class="lbl">Workouts</div></div>
+    <div class="stat-pill"><div class="val" style="color:var(--blue)">4–6 mo</div><div class="lbl">Visible results</div></div>
+  </div>
+</div>
+
+<section id="timeline">
+  <hr class="sec-divider">
+  <div class="sec-label">Mon – Fri</div>
+  <h2 class="sec-title">Your <em>daily</em> timeline</h2>
+  <div class="timeline">
+
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-time">11:00<br>AM</div><div class="tl-dot-wrap"><div class="tl-dot" style="background:var(--warm);"></div><div class="tl-line"></div></div></div>
+      <div class="tl-body"><div class="tl-card">
+        <div class="tl-tag" style="background:var(--warm-dim);color:var(--warm);">Meal 1 — Breakfast</div>
+        <div class="tl-card-title">Wake up + power breakfast</div>
+        <div class="tl-card-sub">Indian chai (1 tsp sugar max) + 3 scrambled/boiled eggs + 1 slice multigrain bread with peanut butter + blueberries. Eat within 30 min of waking — this breaks your fast and fuels your upcoming workout.</div>
+      </div></div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-time">11:30<br>AM</div><div class="tl-dot-wrap"><div class="tl-dot" style="background:var(--accent);"></div><div class="tl-line"></div></div></div>
+      <div class="tl-body"><div class="tl-card">
+        <div class="tl-tag" style="background:var(--accent-dim);color:var(--accent);">Workout — 60 to 75 minutes</div>
+        <div class="tl-card-title">Training session</div>
+        <div class="tl-card-sub">Follow your weekly split (Push / Pull / Legs). Always warm up 5 min with jumping jacks or light jogging. Cool down 5 min with stretching. Drink 500ml water during the session. Full details in the Workout section below.</div>
+      </div></div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-time">1:00<br>PM</div><div class="tl-dot-wrap"><div class="tl-dot" style="background:var(--coral);"></div><div class="tl-line"></div></div></div>
+      <div class="tl-body"><div class="tl-card">
+        <div class="tl-tag" style="background:var(--coral-dim);color:var(--coral);">Meal 2 — Post-Workout Lunch</div>
+        <div class="tl-card-title">Your biggest and most important meal</div>
+        <div class="tl-card-sub">150–180g grilled chicken breast or 3-egg omelette + 1 cup cooked rice or 2 wholewheat rotis + raw salad. Take your multivitamin gummy and D3 tablet with this meal — both absorb far better with food and fat. This is your muscle recovery window.</div>
+      </div></div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-time">1:30<br>PM</div><div class="tl-dot-wrap"><div class="tl-dot" style="background:var(--dim);"></div><div class="tl-line"></div></div></div>
+      <div class="tl-body"><div class="tl-card">
+        <div class="tl-tag" style="background:rgba(80,96,64,0.25);color:var(--muted);">Prep &amp; Leave</div>
+        <div class="tl-card-title">Pack your work snack — leave by 1:30 PM</div>
+        <div class="tl-card-sub">Pack your mid-shift meal before leaving. Options: 4 boiled eggs, or Greek yogurt + mixed nuts, or a small chicken roti wrap. Carry a 1-litre water bottle. Reach work by 3 PM.</div>
+      </div></div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-time">6:30<br>PM</div><div class="tl-dot-wrap"><div class="tl-dot" style="background:var(--teal);"></div><div class="tl-line"></div></div></div>
+      <div class="tl-body"><div class="tl-card">
+        <div class="tl-tag" style="background:var(--teal-dim);color:var(--teal);">Meal 3 — Mid-Shift Snack</div>
+        <div class="tl-card-title">Protein refuel at work</div>
+        <div class="tl-card-sub">Eat your packed snack. This is 5.5 hrs after lunch — keeps your metabolism active and prevents muscle breakdown. Your evening black coffee is perfectly fine here; caffeine boosts fat burning by 10–15%. Do not skip this meal.</div>
+      </div></div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-time">11:00<br>PM</div><div class="tl-dot-wrap"><div class="tl-dot" style="background:var(--dim);"></div><div class="tl-line"></div></div></div>
+      <div class="tl-body"><div class="tl-card">
+        <div class="tl-tag" style="background:rgba(80,96,64,0.25);color:var(--muted);">Shift ends</div>
+        <div class="tl-card-title">End of shift</div>
+        <div class="tl-card-sub">If you walk any distance home, count this as bonus active movement. Even 10 min of brisk walking improves insulin sensitivity overnight and helps your body process the late dinner better.</div>
+      </div></div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-time">12:30<br>AM</div><div class="tl-dot-wrap"><div class="tl-dot" style="background:var(--blue);"></div><div class="tl-line"></div></div></div>
+      <div class="tl-body"><div class="tl-card">
+        <div class="tl-tag" style="background:var(--blue-dim);color:var(--blue);">Meal 4 — Late Dinner</div>
+        <div class="tl-card-title">Light carb, high protein dinner</div>
+        <div class="tl-card-sub">2 rotis only (down from 4) + a protein-rich sabji — beat 2–3 eggs into any sabji, or use chicken keema, or 100g paneer. More vegetables, no potato. Minimal extra carbs since you sleep in 2 hrs. Drink a large glass of water after.</div>
+      </div></div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-time">3:00<br>AM</div><div class="tl-dot-wrap"><div class="tl-dot" style="background:var(--dim);"></div></div></div>
+      <div class="tl-body"><div class="tl-card">
+        <div class="tl-tag" style="background:rgba(80,96,64,0.25);color:var(--muted);">Sleep — 7 to 8 hours</div>
+        <div class="tl-card-title">Non-negotiable recovery</div>
+        <div class="tl-card-sub">Growth hormone and testosterone peak during deep sleep — this is when your muscles grow and fat is burned. Keep room dark and cool. No screens 20 min before bed. You sleep 3AM–11AM which is perfectly fine.</div>
+      </div></div>
+    </div>
+
+  </div>
+</section>
+
+<section id="workouts">
+  <hr class="sec-divider">
+  <div class="sec-label">Mon – Sun</div>
+  <h2 class="sec-title">Weekly <em>workout</em> split</h2>
+  <p style="font-size:14px;color:var(--muted);margin-bottom:24px;">All sessions run 11:30 AM – 12:45 PM. Rest 60–90 sec between sets. Add weight or 1 rep each week (progressive overload).</p>
+  <div class="workout-grid">
+
+    <div class="wday-card">
+      <div class="wday-head"><div><div class="wday-name">Monday</div><div class="wday-focus">Chest · Shoulders · Triceps</div></div><div class="wday-type" style="background:var(--blue-dim);color:var(--blue);">Push</div></div>
+      <div class="wday-body"><ul class="exercise-list">
+        <li><span>Bench press or push-ups</span><span class="ex-sets">4 × 10–12</span></li>
+        <li><span>Overhead shoulder press</span><span class="ex-sets">3 × 10</span></li>
+        <li><span>Incline dumbbell press</span><span class="ex-sets">3 × 10</span></li>
+        <li><span>Lateral raises</span><span class="ex-sets">3 × 15</span></li>
+        <li><span>Front raises</span><span class="ex-sets">2 × 12</span></li>
+        <li><span>Tricep dips or pushdowns</span><span class="ex-sets">3 × 12</span></li>
+        <li><span>Overhead tricep extension</span><span class="ex-sets">3 × 12</span></li>
+      </ul><div class="finisher"><strong>Finisher:</strong> 15 min HIIT after lifting</div></div>
+    </div>
+
+    <div class="wday-card">
+      <div class="wday-head"><div><div class="wday-name">Tuesday</div><div class="wday-focus">Back · Biceps · Rear delts</div></div><div class="wday-type" style="background:var(--teal-dim);color:var(--teal);">Pull</div></div>
+      <div class="wday-body"><ul class="exercise-list">
+        <li><span>Pull-ups or lat pulldown</span><span class="ex-sets">4 × 8–10</span></li>
+        <li><span>Bent-over barbell rows</span><span class="ex-sets">4 × 10</span></li>
+        <li><span>Single-arm dumbbell row</span><span class="ex-sets">3 × 10/side</span></li>
+        <li><span>Seated cable rows</span><span class="ex-sets">3 × 12</span></li>
+        <li><span>Face pulls</span><span class="ex-sets">3 × 15</span></li>
+        <li><span>Barbell bicep curls</span><span class="ex-sets">3 × 12</span></li>
+        <li><span>Hammer curls</span><span class="ex-sets">3 × 12</span></li>
+      </ul><div class="finisher"><strong>Finisher:</strong> 20 min brisk walk (steady state)</div></div>
+    </div>
+
+    <div class="wday-card">
+      <div class="wday-head"><div><div class="wday-name">Wednesday</div><div class="wday-focus">Quads · Hamstrings · Calves · Core</div></div><div class="wday-type" style="background:var(--coral-dim);color:var(--coral);">Legs</div></div>
+      <div class="wday-body"><ul class="exercise-list">
+        <li><span>Barbell or goblet squats</span><span class="ex-sets">4 × 12</span></li>
+        <li><span>Romanian deadlifts</span><span class="ex-sets">4 × 10</span></li>
+        <li><span>Walking lunges</span><span class="ex-sets">3 × 12/leg</span></li>
+        <li><span>Leg press</span><span class="ex-sets">3 × 15</span></li>
+        <li><span>Leg curl (machine or Nordic)</span><span class="ex-sets">3 × 12</span></li>
+        <li><span>Calf raises</span><span class="ex-sets">4 × 20</span></li>
+      </ul><div class="finisher"><strong>Finisher:</strong> 10 min core circuit</div></div>
+    </div>
+
+    <div class="wday-card">
+      <div class="wday-head"><div><div class="wday-name">Thursday</div><div class="wday-focus">Chest · Shoulders · Triceps</div></div><div class="wday-type" style="background:var(--blue-dim);color:var(--blue);">Push</div></div>
+      <div class="wday-body"><ul class="exercise-list">
+        <li><span>Dumbbell chest press</span><span class="ex-sets">4 × 10–12</span></li>
+        <li><span>Arnold press</span><span class="ex-sets">3 × 10</span></li>
+        <li><span>Cable chest flyes or pec deck</span><span class="ex-sets">3 × 12</span></li>
+        <li><span>Upright rows</span><span class="ex-sets">3 × 12</span></li>
+        <li><span>Lateral raises (drop set)</span><span class="ex-sets">3 × 15</span></li>
+        <li><span>Close-grip bench press</span><span class="ex-sets">3 × 10</span></li>
+        <li><span>Skull crushers</span><span class="ex-sets">3 × 12</span></li>
+      </ul><div class="finisher"><strong>Finisher:</strong> 15 min HIIT after lifting</div></div>
+    </div>
+
+    <div class="wday-card">
+      <div class="wday-head"><div><div class="wday-name">Friday</div><div class="wday-focus">Back · Biceps · Core</div></div><div class="wday-type" style="background:var(--teal-dim);color:var(--teal);">Pull</div></div>
+      <div class="wday-body"><ul class="exercise-list">
+        <li><span>Deadlifts</span><span class="ex-sets">4 × 6–8</span></li>
+        <li><span>Wide-grip pulldowns</span><span class="ex-sets">4 × 10</span></li>
+        <li><span>T-bar or chest-supported row</span><span class="ex-sets">3 × 10</span></li>
+        <li><span>Straight-arm pulldowns</span><span class="ex-sets">3 × 15</span></li>
+        <li><span>Incline dumbbell curls</span><span class="ex-sets">3 × 12</span></li>
+        <li><span>Concentration curls</span><span class="ex-sets">3 × 10/side</span></li>
+      </ul><div class="finisher"><strong>Finisher:</strong> 10 min core circuit</div></div>
+    </div>
+
+    <div class="wday-card">
+      <div class="wday-head"><div><div class="wday-name">Saturday</div><div class="wday-focus">Active recovery + cardio</div></div><div class="wday-type" style="background:var(--warm-dim);color:var(--warm);">Cardio</div></div>
+      <div class="wday-body"><ul class="exercise-list">
+        <li><span>Brisk walk or light jog</span><span class="ex-sets">30–40 min</span></li>
+        <li><span>Cycling (outdoor or stationary)</span><span class="ex-sets">20–30 min</span></li>
+        <li><span>Swimming (if available)</span><span class="ex-sets">30 min</span></li>
+        <li><span>Full-body bodyweight circuit</span><span class="ex-sets">Optional</span></li>
+      </ul><div class="finisher"><strong>Note:</strong> Pick one activity. Weekend diet stays exactly the same.</div></div>
+    </div>
+
+    <div class="wday-card">
+      <div class="wday-head"><div><div class="wday-name">Sunday</div><div class="wday-focus">Full rest — no training</div></div><div class="wday-type" style="background:rgba(80,96,64,0.2);color:var(--muted);">Rest</div></div>
+      <div class="wday-body"><ul class="exercise-list">
+        <li><span>Light stretching or yoga</span><span class="ex-sets">20 min</span></li>
+        <li><span>Leisurely walk</span><span class="ex-sets">15–20 min</span></li>
+        <li><span>Foam rolling</span><span class="ex-sets">10 min</span></li>
+      </ul><div class="finisher"><strong>Note:</strong> Muscles repair and grow on rest days. Sunday is not optional recovery.</div></div>
+    </div>
+
+  </div>
+</section>
+
+<section id="hiit">
+  <hr class="sec-divider">
+  <div class="sec-label">Cardio &amp; Core</div>
+  <h2 class="sec-title">HIIT rounds <em>&amp;</em> core circuit</h2>
+  <p style="font-size:14px;color:var(--muted);margin-bottom:20px;">HIIT burns fat fast by spiking your heart rate. Do 15 rounds of: <strong style="color:var(--accent)">30 sec work → 30 sec rest.</strong> Total time: 15 minutes.</p>
+  <div class="hiit-grid" style="margin-bottom:32px;">
+    <div class="hiit-item"><div class="hiit-num">Rounds 1–3</div><div class="hiit-name">Jumping jacks</div><div class="hiit-dur">30s on / 30s rest</div></div>
+    <div class="hiit-item"><div class="hiit-num">Rounds 4–6</div><div class="hiit-name">High knees</div><div class="hiit-dur">30s on / 30s rest</div></div>
+    <div class="hiit-item"><div class="hiit-num">Rounds 7–9</div><div class="hiit-name">Burpees</div><div class="hiit-dur">30s on / 30s rest</div></div>
+    <div class="hiit-item"><div class="hiit-num">Rounds 10–12</div><div class="hiit-name">Mountain climbers</div><div class="hiit-dur">30s on / 30s rest</div></div>
+    <div class="hiit-item"><div class="hiit-num">Rounds 13–15</div><div class="hiit-name">Jump squats</div><div class="hiit-dur">30s on / 30s rest</div></div>
+  </div>
+  <p style="font-size:14px;color:var(--muted);margin-bottom:20px;"><strong style="color:var(--warm)">Core circuit</strong> — 3 full rounds, 30 sec rest between exercises. Targets belly fat directly.</p>
+  <div class="core-list">
+    <div class="core-item"><span class="core-name">Plank hold</span><span class="core-rep">45 seconds</span></div>
+    <div class="core-item"><span class="core-name">Leg raises</span><span class="core-rep">15 reps</span></div>
+    <div class="core-item"><span class="core-name">Bicycle crunches</span><span class="core-rep">20 reps</span></div>
+    <div class="core-item"><span class="core-name">Dead bug</span><span class="core-rep">10 reps/side</span></div>
+    <div class="core-item"><span class="core-name">Russian twists</span><span class="core-rep">20 reps</span></div>
+    <div class="core-item"><span class="core-name">Hollow body hold</span><span class="core-rep">30 seconds</span></div>
+  </div>
+</section>
+
+<section id="recipes">
+  <hr class="sec-divider">
+  <div class="sec-label">Meal prep</div>
+  <h2 class="sec-title">Full <em>recipes</em> for every meal</h2>
+  <p style="font-size:14px;color:var(--muted);margin-bottom:28px;">All recipes are Indian-friendly, high in protein, and quick to make around your schedule.</p>
+  <div class="recipe-grid">
+
+    <div class="recipe-card">
+      <div class="recipe-head">
+        <div><div style="font-size:11.5px;font-weight:600;color:var(--warm);letter-spacing:0.06em;margin-bottom:6px;">MEAL 1 — 11:00 AM</div><h3>Masala scrambled eggs with chai &amp; toast</h3></div>
+        <div class="recipe-time-badge" style="background:var(--warm-dim);color:var(--warm);">10 min</div>
+      </div>
+      <div class="recipe-meta">
+        <div class="rmeta">Protein <span>~32g</span></div>
+        <div class="rmeta">Carbs <span>~36g</span></div>
+        <div class="rmeta">Fat <span>~20g</span></div>
+        <div class="rmeta">Calories <span>~450</span></div>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-col">
+          <div class="recipe-col-title">Ingredients</div>
+          <ul class="ingredient-list">
+            <li>3 whole eggs</li>
+            <li>½ small onion, finely chopped</li>
+            <li>1 small tomato, chopped</li>
+            <li>1 green chilli, chopped (optional)</li>
+            <li>¼ tsp turmeric powder</li>
+            <li>¼ tsp cumin seeds</li>
+            <li>Salt and black pepper to taste</li>
+            <li>½ tsp ghee or olive oil</li>
+            <li>1 slice multigrain bread</li>
+            <li>1 tbsp peanut butter</li>
+            <li>Handful of blueberries</li>
+            <li>1 cup Indian chai, 1 tsp sugar max</li>
+          </ul>
+        </div>
+        <div class="recipe-col">
+          <div class="recipe-col-title">Method</div>
+          <ol class="step-list">
+            <li>Heat ghee in a pan on medium heat. Add cumin seeds and let them splutter for 20 seconds.</li>
+            <li>Add onion and sauté for 2 min until soft and lightly golden.</li>
+            <li>Add tomato, chilli, turmeric, and salt. Cook 2 min until soft and the water evaporates.</li>
+            <li>Whisk eggs with black pepper in a bowl. Pour into pan over the masala.</li>
+            <li>Stir gently on low heat for 1–2 min until just set. Remove before fully dry — they continue cooking off heat.</li>
+            <li>Toast bread, spread peanut butter. Serve eggs with blueberries and chai alongside.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="recipe-card">
+      <div class="recipe-head">
+        <div><div style="font-size:11.5px;font-weight:600;color:var(--coral);letter-spacing:0.06em;margin-bottom:6px;">MEAL 2 — 1:00 PM · Post-Workout</div><h3>Grilled masala chicken with roti &amp; salad</h3></div>
+        <div class="recipe-time-badge" style="background:var(--coral-dim);color:var(--coral);">20 min</div>
+      </div>
+      <div class="recipe-meta">
+        <div class="rmeta">Protein <span>~48g</span></div>
+        <div class="rmeta">Carbs <span>~52g</span></div>
+        <div class="rmeta">Fat <span>~12g</span></div>
+        <div class="rmeta">Calories <span>~510</span></div>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-col">
+          <div class="recipe-col-title">Ingredients</div>
+          <ul class="ingredient-list">
+            <li>170g chicken breast, flattened</li>
+            <li>½ tsp each: cumin, coriander, chilli powder, garam masala</li>
+            <li>1 tsp ginger-garlic paste</li>
+            <li>Juice of ½ lemon</li>
+            <li>½ tsp olive oil, salt to taste</li>
+            <li>2 wholewheat rotis (or 1 cup cooked rice)</li>
+            <li>1 small cucumber, sliced</li>
+            <li>1 tomato, sliced</li>
+            <li>¼ red onion, thin rings</li>
+            <li>Lemon juice, salt, chaat masala for salad</li>
+          </ul>
+        </div>
+        <div class="recipe-col">
+          <div class="recipe-col-title">Method</div>
+          <ol class="step-list">
+            <li>Marinate chicken in all spices, ginger-garlic paste, lemon juice, and oil. Even 5 min works well; overnight is best — prep the night before.</li>
+            <li>Heat a non-stick pan or grill pan on medium-high heat until very hot.</li>
+            <li>Cook chicken 5–6 min per side until golden and cooked through with no pink in the centre.</li>
+            <li>Rest chicken 2 min before slicing — this keeps it juicy rather than dry.</li>
+            <li>Toss salad: cucumber, tomato, onion with lemon juice, salt, and chaat masala.</li>
+            <li>Serve with fresh wholewheat rotis. Take multivitamin and D3 with this meal.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="recipe-card">
+      <div class="recipe-head">
+        <div><div style="font-size:11.5px;font-weight:600;color:var(--teal);letter-spacing:0.06em;margin-bottom:6px;">MEAL 3 — 6:30 PM · Pack for work</div><h3>Spiced boiled eggs + mixed nut pack</h3></div>
+        <div class="recipe-time-badge" style="background:var(--teal-dim);color:var(--teal);">10 min prep</div>
+      </div>
+      <div class="recipe-meta">
+        <div class="rmeta">Protein <span>~30g</span></div>
+        <div class="rmeta">Carbs <span>~10g</span></div>
+        <div class="rmeta">Fat <span>~18g</span></div>
+        <div class="rmeta">Calories <span>~320</span></div>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-col">
+          <div class="recipe-col-title">Ingredients</div>
+          <ul class="ingredient-list">
+            <li>4 whole eggs (boiled the night before)</li>
+            <li>Pinch of chaat masala or black salt</li>
+            <li>½ tsp chilli flakes (optional)</li>
+            <li>10–12 almonds</li>
+            <li>4–5 walnut halves</li>
+            <li>Black coffee at work — no sugar, no milk</li>
+          </ul>
+          <div style="margin-top:14px;padding:10px 12px;background:var(--card2);border-radius:10px;font-size:12.5px;color:var(--muted);">
+            <strong style="color:var(--teal)">Alternate option:</strong> 150g plain full-fat Greek yogurt + same nut mix + a pinch of black salt. Similar protein and calories.
+          </div>
+        </div>
+        <div class="recipe-col">
+          <div class="recipe-col-title">Method</div>
+          <ol class="step-list">
+            <li>The night before: place eggs in cold water in a pot. Bring to boil, then reduce to simmer for exactly 9 min. Transfer immediately to ice cold water for 5 min. Peel and refrigerate in a sealed container.</li>
+            <li>Before leaving for work: sprinkle eggs with chaat masala and chilli flakes. Pack with nut mix in a small leak-proof box.</li>
+            <li>At work: eat eggs slowly with water. Have your black coffee after — caffeine is more effective when taken after a small amount of food.</li>
+            <li>Walnuts contain omega-3 fatty acids that reduce cortisol — the stress hormone responsible for storing belly fat. Don't skip them.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="recipe-card">
+      <div class="recipe-head">
+        <div><div style="font-size:11.5px;font-weight:600;color:var(--blue);letter-spacing:0.06em;margin-bottom:6px;">MEAL 4 — 12:30 AM · Late dinner</div><h3>Egg bhurji sabji with 2 wholewheat rotis</h3></div>
+        <div class="recipe-time-badge" style="background:var(--blue-dim);color:var(--blue);">15 min</div>
+      </div>
+      <div class="recipe-meta">
+        <div class="rmeta">Protein <span>~38g</span></div>
+        <div class="rmeta">Carbs <span>~42g</span></div>
+        <div class="rmeta">Fat <span>~14g</span></div>
+        <div class="rmeta">Calories <span>~450</span></div>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-col">
+          <div class="recipe-col-title">Ingredients</div>
+          <ul class="ingredient-list">
+            <li>3 eggs, beaten</li>
+            <li>Any mixed vegetable sabji base (capsicum, peas, beans, spinach, cauliflower — whatever you have)</li>
+            <li>1 onion, 1 tomato, ginger-garlic paste</li>
+            <li>Spices: turmeric, cumin, coriander, garam masala</li>
+            <li>½ tsp ghee, salt to taste</li>
+            <li>2 medium wholewheat rotis (thin)</li>
+            <li>Optional swap: 100g paneer cubed instead of eggs</li>
+          </ul>
+        </div>
+        <div class="recipe-col">
+          <div class="recipe-col-title">Method</div>
+          <ol class="step-list">
+            <li>Make your regular sabji as usual with whichever vegetable you have. Cook until nearly done.</li>
+            <li>Push the sabji to the sides of the pan. Pour beaten eggs into the centre of the pan.</li>
+            <li>Scramble the eggs lightly for 1–2 min, then mix everything together gently. The eggs absorb all the masala and taste excellent.</li>
+            <li>Cook 2 more min total. Remove while still slightly moist — do not overcook or the eggs become rubbery.</li>
+            <li>Serve with exactly 2 thin rotis. Drink a large glass of water. No extra carbs tonight — no rice, no extra bread.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="recipe-card">
+      <div class="recipe-head">
+        <div><div style="font-size:11.5px;font-weight:600;color:var(--accent);letter-spacing:0.06em;margin-bottom:6px;">WEEKEND BATCH COOK — Saves your entire week</div><h3>Chicken keema batch — 4 to 5 meals in 30 min</h3></div>
+        <div class="recipe-time-badge" style="background:var(--accent-dim);color:var(--accent);">30 min</div>
+      </div>
+      <div class="recipe-meta">
+        <div class="rmeta">Serves <span>4–5 meals</span></div>
+        <div class="rmeta">Protein/serving <span>~45g</span></div>
+        <div class="rmeta">Fridge life <span>4 days</span></div>
+        <div class="rmeta">Freezer life <span>1 month</span></div>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-col">
+          <div class="recipe-col-title">Ingredients (full batch)</div>
+          <ul class="ingredient-list">
+            <li>700g chicken mince (keema)</li>
+            <li>2 large onions, finely chopped</li>
+            <li>3 tomatoes, blended or finely chopped</li>
+            <li>2 tsp ginger-garlic paste</li>
+            <li>1 tsp each: cumin, coriander powder</li>
+            <li>½ tsp turmeric, ½ tsp chilli powder</li>
+            <li>1 tsp garam masala (add at the very end)</li>
+            <li>½ cup frozen green peas</li>
+            <li>Fresh coriander leaves for garnish</li>
+            <li>1 tbsp olive oil or ghee</li>
+            <li>Salt to taste</li>
+          </ul>
+        </div>
+        <div class="recipe-col">
+          <div class="recipe-col-title">Method</div>
+          <ol class="step-list">
+            <li>Heat oil in a large pan. Add onions and cook on medium heat for 8–10 min until deeply golden-brown. Do not rush this — it is the flavour base for the entire batch.</li>
+            <li>Add ginger-garlic paste, cook 2 min. Add all dry spices except garam masala. Stir continuously for 1 min.</li>
+            <li>Add blended or chopped tomatoes. Cook 5 min until the oil separates from the masala and it turns thick and dark.</li>
+            <li>Add chicken mince. Break up all lumps thoroughly with a spoon. Cook on medium-high for 10 min, stirring every 2 min.</li>
+            <li>Add peas. Cover and simmer on low for 5 more min. Add garam masala and fresh coriander. Taste and adjust salt.</li>
+            <li>Cool completely. Divide into 4–5 containers and refrigerate. Use throughout the week in rotis, with rice, or mixed into any sabji. Freeze half if making for the full week.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="supplements">
+  <hr class="sec-divider">
+  <div class="sec-label">Daily stack</div>
+  <h2 class="sec-title">Your <em>supplement</em> timing</h2>
+  <div class="workout-grid">
+    <div class="wday-card"><div class="wday-head"><div><div class="wday-name">Multivitamin gummy</div><div class="wday-focus">1 gummy daily</div></div><div class="wday-type" style="background:var(--warm-dim);color:var(--warm);">With Meal 2</div></div><div class="wday-body"><ul class="exercise-list"><li><span>Take with your 1PM post-workout lunch, not on empty stomach. Food significantly improves absorption of B vitamins and other water-soluble nutrients.</span></li></ul></div></div>
+    <div class="wday-card"><div class="wday-head"><div><div class="wday-name">Vitamin D3 tablet</div><div class="wday-focus">Take daily</div></div><div class="wday-type" style="background:var(--accent-dim);color:var(--accent);">With Meal 2</div></div><div class="wday-body"><ul class="exercise-list"><li><span>D3 is fat-soluble — must be taken with a meal containing fat. Your 1PM chicken meal is perfect. Taking on an empty stomach reduces absorption by up to 50%.</span></li></ul></div></div>
+    <div class="wday-card"><div class="wday-head"><div><div class="wday-name">Indian chai</div><div class="wday-focus">Reduce sugar slowly</div></div><div class="wday-type" style="background:var(--coral-dim);color:var(--coral);">11AM</div></div><div class="wday-body"><ul class="exercise-list"><li><span>Reduce sugar to 1 tsp now. Drop to ½ tsp in month 2. Try jaggery if needed. Chai has antioxidants — keep the ritual, just cut the sugar gradually so it's sustainable.</span></li></ul></div></div>
+    <div class="wday-card"><div class="wday-head"><div><div class="wday-name">Black coffee</div><div class="wday-focus">Evening at work</div></div><div class="wday-type" style="background:var(--teal-dim);color:var(--teal);">~6:30 PM</div></div><div class="wday-body"><ul class="exercise-list"><li><span>Keep it. No sugar, no milk. Caffeine boosts fat oxidation by 10–15% and suppresses appetite at night. Stop caffeine by 8PM to protect sleep quality.</span></li></ul></div></div>
+    <div class="wday-card"><div class="wday-head"><div><div class="wday-name">Water intake</div><div class="wday-focus">All day, every day</div></div><div class="wday-type" style="background:var(--blue-dim);color:var(--blue);">Non-stop</div></div><div class="wday-body"><ul class="exercise-list"><li><span>3–3.5 litres daily minimum. 500ml before workout, 500ml during, 500ml at work. Dehydration mimics hunger and crashes your workout performance by up to 20%.</span></li></ul></div></div>
+    <div class="wday-card"><div class="wday-head"><div><div class="wday-name">Creatine monohydrate</div><div class="wday-focus">Optional but excellent</div></div><div class="wday-type" style="background:var(--accent-dim);color:var(--accent);">Any meal</div></div><div class="wday-body"><ul class="exercise-list"><li><span>5g daily — the most researched supplement on earth. Increases strength 10–15% and accelerates lean muscle gain. Timing does not matter. Mix into any meal or water.</span></li></ul></div></div>
+  </div>
+</section>
+
+<section id="tips">
+  <hr class="sec-divider">
+  <div class="sec-label">The rules</div>
+  <h2 class="sec-title">Non-negotiable <em>daily habits</em></h2>
+  <div class="tips-grid">
+    <div class="tip-item"><div class="tip-icon" style="background:var(--accent-dim);color:var(--accent);">✓</div><div class="tip-content"><h4>Hit 140–150g protein every single day</h4><p>This is the number one driver of your results. Without enough protein, your body breaks down muscle for energy instead of burning fat. Eggs and chicken make this very achievable. Track it in MyFitnessPal for the first 2 weeks until you know your meals by feel.</p></div></div>
+    <div class="tip-item"><div class="tip-icon" style="background:var(--accent-dim);color:var(--accent);">✓</div><div class="tip-content"><h4>Never skip the 11:30 AM workout</h4><p>This is your golden window — you have fuel from breakfast, no work stress yet, and your post-workout lunch at 1PM doubles as recovery nutrition. Miss this window and you lose your only free slot on a weekday. Even on low-energy days, go and do 70% — showing up is everything.</p></div></div>
+    <div class="tip-item"><div class="tip-icon" style="background:var(--accent-dim);color:var(--accent);">✓</div><div class="tip-content"><h4>Progressive overload — add weight every week</h4><p>Add 1–2 reps or 2.5kg to any lift each week. If you do not challenge the muscle more than last week, it will not grow. Keep a simple note on your phone of what weights you lifted each session. This single habit separates results from no results.</p></div></div>
+    <div class="tip-item"><div class="tip-icon" style="background:var(--warm-dim);color:var(--warm);">!</div><div class="tip-content"><h4>Reduce rotis at night — this is the biggest diet change</h4><p>Going from 4 rotis to 2 at midnight removes about 160 calories of carbs when your body is about to sleep and does not need them. This single change can account for 0.5–1kg of fat loss per month. The protein-rich sabji compensates and actually keeps you more satisfied through the night.</p></div></div>
+    <div class="tip-item"><div class="tip-icon" style="background:var(--warm-dim);color:var(--warm);">!</div><div class="tip-content"><h4>Pack your work snack the night before</h4><p>Boil eggs the night before, pack nuts in a small box before you sleep. If you rely on doing it in the morning rush before leaving at 1:30PM, you will skip it on busy days. The mid-shift snack is critical — without it, you go 11+ hours without protein and your body starts breaking down muscle.</p></div></div>
+    <div class="tip-item"><div class="tip-icon" style="background:var(--warm-dim);color:var(--warm);">!</div><div class="tip-content"><h4>7–8 hours sleep is part of the plan, not optional</h4><p>You sleep 3AM–11AM which is perfectly fine — the body does not care what time you sleep, only how long. Growth hormone peaks in the first 2 hours of deep sleep. Cortisol (the belly fat hormone) rises sharply when you are sleep-deprived. Room dark, room cool, no phone 20 min before bed.</p></div></div>
+    <div class="tip-item"><div class="tip-icon" style="background:var(--coral-dim);color:var(--coral);">✕</div><div class="tip-content"><h4>No junk food, alcohol, or fried snacks at work</h4><p>One planned cheat meal per week is fine — but it should be one meal, not a cheat day. Alcohol blocks fat burning for 24–36 hrs after drinking. Fried snacks (chips, samosas) are the silent killer at a concierge job — replace immediately with your packed eggs. These are the only things that can fully derail this plan.</p></div></div>
+    <div class="tip-item"><div class="tip-icon" style="background:var(--coral-dim);color:var(--coral);">✕</div><div class="tip-content"><h4>Do not skip meals or deliberately under-eat</h4><p>Eating too little slows your metabolism and triggers muscle loss — the exact opposite of your goal. The plan is already in a mild 300–400 calorie deficit which is the proven sweet spot. Do not try to eat less to speed up fat loss. It will backfire by week 3–4 and you will feel exhausted and plateau.</p></div></div>
+  </div>
+</section>
+
+<section id="progress">
+  <hr class="sec-divider">
+  <div class="sec-label">What to expect</div>
+  <h2 class="sec-title">Month-by-month <em>progress</em></h2>
+  <p style="font-size:14px;color:var(--muted);margin-bottom:24px;">Body recomposition is slower than pure weight loss but the results are permanent. The scale may not move much — use a tape measure and progress photos instead.</p>
+  <div class="progress-grid">
+    <div class="progress-card"><div class="prog-month" style="color:var(--blue)">Month 1</div><div class="prog-title">Body adjusting</div><ul class="prog-items"><li>Bloating reduces noticeably</li><li>Energy levels improve</li><li>Clothes feel slightly looser</li><li>0.5–1kg may drop on scale</li><li>Strength increasing in gym</li></ul></div>
+    <div class="progress-card"><div class="prog-month" style="color:var(--teal)">Month 2</div><div class="prog-title">Visible changes begin</div><ul class="prog-items"><li>Belly visibly flatter</li><li>Face and jawline leaner</li><li>Arms and shoulders defined</li><li>Strength up 20–30%</li><li>Better sleep and mood</li></ul></div>
+    <div class="progress-card"><div class="prog-month" style="color:var(--warm)">Month 3</div><div class="prog-title">Clear recomposition</div><ul class="prog-items"><li>Significant belly fat reduction</li><li>Muscle definition visible</li><li>People will start to notice</li><li>Waist 2–4 cm smaller</li><li>Full workout capacity hit</li></ul></div>
+    <div class="progress-card"><div class="prog-month" style="color:var(--accent)">Month 4–6</div><div class="prog-title">Transformed physique</div><ul class="prog-items"><li>Belly fat largely gone</li><li>Lean muscle clearly visible</li><li>Chest, back, arms prominent</li><li>Flat or near-flat stomach</li><li>Completely new baseline</li></ul></div>
+  </div>
+  <div style="margin-top:24px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px 22px;">
+    <div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:14px;">Weekly Sunday check-in — do this every week</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;">
+      <div style="font-size:13px;color:var(--muted);">Take a front and side photo</div>
+      <div style="font-size:13px;color:var(--muted);">Measure waist at belly button</div>
+      <div style="font-size:13px;color:var(--muted);">Weigh yourself — same time, fasted</div>
+      <div style="font-size:13px;color:var(--muted);">Log your best lifts for each exercise</div>
+    </div>
+  </div>
+</section>
+
+<div style="padding:40px 24px;text-align:center;color:var(--dim);font-size:12px;border-top:1px solid var(--border);max-width:880px;margin:0 auto;">
+  Personalised plan · 65kg · Concierge schedule (Mon–Fri 3–11PM) · Indian diet · 4–6 month timeline
+</div>
+
+</body>
+</html>
